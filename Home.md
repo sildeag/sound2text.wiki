@@ -74,3 +74,39 @@ These APIs are available earlier in Desktop Compose than in Android Compose, and
 - `desktop-ui` must stay aligned with JetBrains Compose versions  
 - Android Studio Panda removed the JetBrains Kotlin plugin  
 - Development continued on Android
+
+# Configuration System Overview
+Sound2Text uses a unified configuration model designed to support
+multiple
+speech-to-text engines (Vosk, Whisper, Azure, Google), multiple audio
+sources
+(file, microphone, FFmpeg), and both desktop and Android platforms.
+## Single Source of Truth
+All user-visible settings live in `config.json`. This includes:
+- audio input settings
+- sample rate, channels, bit depth
+- normalization and preprocessing options
+- STT engine selection
+- per-engine configuration (Vosk, Whisper, Azure, Google)
+- FFmpeg decoding and resampling options
+`config.json` is the only configuration file the user edits.
+## Typed Access
+`AppSettings.kt` provides a strongly-typed Kotlin representation of
+the JSON.
+This ensures:
+- compile-time safety
+- IDE autocompletion
+- clear separation between global config and platform-specific
+defaults
+## Platform-Specific Defaults
+Desktop-only or Android-only audio parameters (Java Sound,
+AudioRecord, etc.)
+are not stored in `config.json`. They live in code, because they are
+not
+user-visible and not cross-platform.
+## Extensibility
+Adding a new STT engine or audio source requires:
+1. Adding a block to `config.json`
+2. Adding a matching data class in `AppSettings.kt`
+3. Extending the factory that selects the engine or audio source
+No existing configuration needs to be changed.
