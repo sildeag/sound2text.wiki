@@ -14,7 +14,7 @@ This page provides a deep, structured overview of the project’s architecture, 
 - [4. `android-ui` — Android Application Layer](#4-android-ui--android-application-layer)  
 - [Architecture Summary Table](#architecture-summary-table)  
 - [Why This Structure Matters](#why-this-structure-matters)
-
+- [Configuration System Overview](#configuration-system-overview)
 ---
 
 ## Overview
@@ -73,9 +73,75 @@ These APIs are available earlier in Desktop Compose than in Android Compose, and
 - `ui-shared` can use a newer Compose compiler  
 - `desktop-ui` must stay aligned with JetBrains Compose versions  
 - Android Studio Panda removed the JetBrains Kotlin plugin  
-- Development continued on Android
+- Development continued on Android Studio Otter  
 
-# Configuration System Overview
+This separation allows you to use advanced Compose features **without breaking Android builds**.
+
+---
+
+## 3. `desktop-ui` — Desktop Application Layer
+
+This module contains:
+
+- Desktop Compose UI  
+- JVM‑only integrations (e.g., Vosk Java API)  
+- Desktop windowing and file dialogs  
+
+### Dependencies
+
+`desktop-ui` depends on:
+
+- `core` for logic  
+- `ui-shared` for shared UI components  
+
+Because JetBrains Compose has its own release cadence, `desktop-ui` must stay on the Compose version supported by the desktop toolchain.
+
+---
+
+## 4. `android-ui` — Android Application Layer
+
+This module contains:
+
+- Android Compose UI  
+- Android lifecycle integration  
+- Permissions and microphone access  
+
+### Why Dokka and KSP were removed
+
+Android Studio Otter supports the JetBrains Kotlin plugin; Panda does not.  
+Dokka and KSP triggered plugin resolution issues under Otter, so they were removed from `android-ui` to keep the build stable.
+
+This avoids Gradle sync failures caused by mismatched toolchains.
+
+---
+
+## Architecture Summary Table
+
+| Module       | Purpose                         | Platform Code | Notes                                      |
+|--------------|---------------------------------|---------------|--------------------------------------------|
+| `core`       | Shared logic                    | JVM‑only      | No Android source sets; pure logic         |
+| `ui-shared`  | Shared UI + advanced Compose    | Desktop-only  | Uses newer Compose compiler                |
+| `desktop-ui` | Desktop app                     | JVM           | Must match JetBrains Compose version       |
+| `android-ui` | Android app                     | Android       | Dokka/KSP removed for stability            |
+
+---
+
+## Why This Structure Matters
+
+This layout reflects the realities of:
+
+- Kotlin Multiplatform  
+- Compose Multiplatform  
+- Android Studio toolchain differences  
+- version alignment across platforms  
+- compiler compatibility  
+- plugin availability  
+
+It is not arbitrary — it is the result of real constraints, real experimentation, and real architectural reasoning.
+
+Documenting it ensures the reasoning stays clear as the project evolves.
+
+## Configuration System Overview
 Sound2Text uses a unified configuration model designed to support
 multiple
 speech-to-text engines (Vosk, Whisper, Azure, Google), multiple audio
