@@ -9,9 +9,9 @@ This page provides a deep, structured overview of the project’s architecture, 
 
 - [Overview](#overview)  
 - [1. `core` — Platform‑Independent Logic Only](#1-core--platform-independent-logic-only)  
-- [2. `ui-shared` — Shared UI + Desktop‑Only Compose Features](#2-ui-shared--shared-ui--desktop-only-compose-features)  
-- [3. `desktop-ui` — Desktop Application Layer](#3-desktop-ui--desktop-application-layer)  
-- [4. `android-ui` — Android Application Layer](#4-android-ui--android-application-layer)  
+- [2. `ui-common` — Common UI + Desktop‑Only Compose Features](#2-ui-common--common-ui--desktop-only-compose-features)  
+- [3. `ui-desktop` — Desktop Application Layer](#3-ui-desktop--desktop-application-layer)  
+- [4. `ui-android` — Android Application Layer](#4-ui-android--android-application-layer)  
 - [Architecture Summary Table](#architecture-summary-table)  
 - [Why This Structure Matters](#why-this-structure-matters)
 - [Configuration System Overview](#configuration-system-overview)
@@ -19,7 +19,8 @@ This page provides a deep, structured overview of the project’s architecture, 
 
 ## Overview
 
-Sound2Text uses four Kotlin Multiplatform modules — `core`, `ui-shared`, `desktop-ui`, and `android-ui` — each with a specific purpose.  
+Sound2Text uses six Kotlin Multiplatform (KMP) modules — `config`, `core`, `di`, `ui-common`, `ui-desktop`, and `stt` — each with a specific purpose.  Two modules `ui-desktop` and `stt` are Compose Multiplatform (CMP) and (KMP).  Two modules `ui-android` and `stt-android` are Android.  
+
 This structure wasn’t arbitrary. It emerged from real constraints in Kotlin Multiplatform (KMP), Compose, and the Android toolchain.
 
 This page explains:
@@ -53,15 +54,15 @@ Attempting to add `androidMain` to `core` causes:
 
 - `commonMain` → shared logic  
 - `jvmMain` → JVM‑only logic (e.g., Vosk Java API)  
-- **no Android source sets**  
+- `androidMain` **restricted Android source sets**  
 
 This ensures the module compiles cleanly across all platforms.
 
 ---
 
-## 2. `ui-shared` — Shared UI + Desktop‑Only Compose Features
+## 2. `ui-common` — Common UI + Desktop‑Only Compose Features
 
-`ui-shared` contains UI components shared between desktop and Android, but it also uses desktop‑only Compose features such as:
+`ui-common` contains UI components shared between desktop and Android, but it also uses desktop‑only Compose features such as:
 
 - `NoteEditor`  
 - `NoteProvider`  
@@ -70,8 +71,8 @@ These APIs are available earlier in Desktop Compose than in Android Compose, and
 
 ### Why this matters
 
-- `ui-shared` can use a newer Compose compiler  
-- `desktop-ui` must stay aligned with JetBrains Compose versions  
+- `ui-common` can use a newer Compose compiler KMP  
+- `ui-desktop` must stay aligned with JetBrains Compose versions KMP and CMP  
 - Android Studio Panda removed the JetBrains Kotlin plugin  
 - Development continued on Android Studio Otter  
 
@@ -79,26 +80,26 @@ This separation allows you to use advanced Compose features **without breaking A
 
 ---
 
-## 3. `desktop-ui` — Desktop Application Layer
+## 3. `ui-desktop` — Desktop Application Layer
 
 This module contains:
 
-- Desktop Compose UI  
+- Desktop Compose UI KMP and CMP  
 - JVM‑only integrations (e.g., Vosk Java API)  
 - Desktop windowing and file dialogs  
 
 ### Dependencies
 
-`desktop-ui` depends on:
+`ui-desktop` depends on:
 
 - `core` for logic  
-- `ui-shared` for shared UI components  
+- `ui-common` for shared UI components  
 
-Because JetBrains Compose has its own release cadence, `desktop-ui` must stay on the Compose version supported by the desktop toolchain.
+Because JetBrains Compose has its own release cadence, `ui-desktop` and `stt` must stay on the Compose version supported by the desktop toolchain.
 
 ---
 
-## 4. `android-ui` — Android Application Layer
+## 4. `ui-android` — Android Application Layer
 
 This module contains:
 
@@ -120,9 +121,9 @@ This avoids Gradle sync failures caused by mismatched toolchains.
 | Module       | Purpose                         | Platform Code | Notes                                      |
 |--------------|---------------------------------|---------------|--------------------------------------------|
 | `core`       | Shared logic                    | JVM‑only      | No Android source sets; pure logic         |
-| `ui-shared`  | Shared UI + advanced Compose    | Desktop-only  | Uses newer Compose compiler                |
-| `desktop-ui` | Desktop app                     | JVM           | Must match JetBrains Compose version       |
-| `android-ui` | Android app                     | Android       | Dokka/KSP removed for stability            |
+| `ui-common`  | Shared UI + advanced Compose    | Desktop-only  | Uses newer Compose compiler                |
+| `ui-desktop` | Desktop app                     | JVM           | Must match JetBrains Compose version       |
+| `ui-android` | Android app                     | Android       | Dokka/KSP removed for stability            |
 
 ---
 
