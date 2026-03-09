@@ -8,8 +8,8 @@ This page provides a deep, structured overview of the project’s architecture, 
 ## 📑 Table of Contents
 
 - [Overview](#overview)  
-- [1. `core` — Platform‑Independent Logic Only](#1-core--platform-independent-logic-only)  
-- [2. `ui-common` — Common UI + Desktop‑Only Compose Features](#2-ui-common--common-ui--desktop-only-compose-features)  
+- [1. core — Platform‑Independent Logic Only](#1-core--platform-independent-logic-only) 
+- [2. ui-common — Common UI + Desktop‑Only Compose Features](#2-ui-common---common-ui--desktop-only-compose-features) 
 - [3. `ui-desktop` — Desktop Application Layer](#3-ui-desktop--desktop-application-layer)  
 - [4. `ui-android` — Android Application Layer](#4-ui-android--android-application-layer)  
 - [Architecture Summary Table](#architecture-summary-table)  
