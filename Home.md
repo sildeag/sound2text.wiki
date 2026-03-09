@@ -9,7 +9,7 @@ This page provides a deep, structured overview of the project’s architecture, 
 
 - [Overview](#overview)  
 - [1. `core` — Platform‑Independent Logic Only](#1-core--platform-independent-logic-only) 
-- [2. `ui-common` — Common UI + Desktop‑Only Compose Features](#2-ui-common---common-ui--desktop-only-compose-features) 
+- [2. `ui-common` — UI Common and Desktop Only Compose Features](#2-ui-common--ui-common-and-desktop‑only-compose-features) 
 - [3. `ui-desktop` — Desktop Application Layer](#3-ui-desktop--desktop-application-layer)  
 - [4. `ui-android` — Android Application Layer](#4-ui-android--android-application-layer)  
 - [Architecture Summary Table](#architecture-summary-table)  
@@ -32,7 +32,7 @@ This page explains:
 
 ---
 
-## 1. `core` — Platform‑Independent Logic Only
+## 1. `core` — Platform Independent Logic Only
 
 `core` contains all shared business logic and data structures.  
 It intentionally avoids any platform‑specific source sets such as:
@@ -60,7 +60,7 @@ This ensures the module compiles cleanly across all platforms.
 
 ---
 
-## 2. `ui-common` — Common UI + Desktop‑Only Compose Features
+## 2. `ui-common` — UI Common and Desktop Only Compose Features
 
 `ui-common` contains UI components shared between desktop and Android, but it also uses desktop‑only Compose features such as:
 
